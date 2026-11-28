@@ -78,6 +78,15 @@ function updateIndexHtmlFromData(data) {
       html = html.replace(/(data-field="profile-focusQuote">)[^<]*(<\/)/g, `$1${p.focusQuote}$2`);
     }
 
+    if (p.philosophyLead) {
+      html = html.replace(/(data-field="profile-philosophyLead">)[\s\S]*?(<\/p>)/g, `$1\n              ${p.philosophyLead}\n            $2`);
+    }
+
+    if (p.avatar) {
+      html = html.replace(/(<img[^>]*?)src="[^"]*"([^>]*data-field="profile-avatar"[^>]*>)/g, `$1src="${p.avatar}"$2`);
+      html = html.replace(/(<img[^>]*data-field="profile-avatar"[^>]*?)src="[^"]*"([^>]*>)/g, `$1src="${p.avatar}"$2`);
+    }
+
     if (c.phone) {
       html = html.replace(/(data-field="contact-phone">)[^<]*(<\/)/g, `$1${c.phone}$2`);
       html = html.replace(/href="tel:[^"]*"/g, `href="tel:${c.phone}"`);
@@ -239,6 +248,83 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify([]));
     }
+  }
+
+  // 6. POST /api/upload-image (Base64 image uploader for profile photos & system screenshots)
+  if (pathname === '/api/upload-image' && req.method === 'POST') {
+    let body = '';
+    let size = 0;
+    const MAX_BYTES = 15 * 1024 * 1024; // 15MB
+    let aborted = false;
+
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size > MAX_BYTES) {
+        aborted = true;
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: 'Image too large (max 15MB).' }));
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
+
+    req.on('end', () => {
+      if (aborted) return;
+      try {
+        const parsed = JSON.parse(body || '{}');
+        const { filename, base64Data, target } = parsed;
+        if (!base64Data) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: false, error: 'Missing base64Data' }));
+        }
+
+        // Extract raw base64 and mime type
+        const match = String(base64Data).match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i);
+        let ext = '.png';
+        let rawBase64 = base64Data;
+        if (match) {
+          ext = '.' + match[1].toLowerCase().replace('jpeg', 'jpg');
+          rawBase64 = match[2];
+        } else if (filename) {
+          const parsedExt = path.extname(filename).toLowerCase();
+          if (['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(parsedExt)) {
+            ext = parsedExt;
+          }
+        }
+
+        const imagesDir = path.join(ROOT_DIR, 'images');
+        if (!fs.existsSync(imagesDir)) {
+          fs.mkdirSync(imagesDir, { recursive: true });
+        }
+
+        const baseName = (filename ? path.basename(filename, path.extname(filename)) : (target || 'upload'))
+          .replace(/[^a-zA-Z0-9_-]/g, '-')
+          .replace(/-+/g, '-')
+          .toLowerCase()
+          .slice(0, 40) || 'image';
+
+        const prefix = target === 'profile' ? 'profile' : (target === 'system' ? 'system' : 'asset');
+        const safeFilename = `${prefix}-${baseName}-${Date.now()}${ext}`;
+        const destPath = path.join(imagesDir, safeFilename);
+
+        const buffer = Buffer.from(rawBase64, 'base64');
+        fs.writeFileSync(destPath, buffer);
+
+        const relativePath = `images/${safeFilename}`;
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          success: true,
+          path: relativePath,
+          filename: safeFilename,
+          bytes: buffer.length
+        }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
   }
 
   // --- STATIC FILE SERVING ---

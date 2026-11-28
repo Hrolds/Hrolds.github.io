@@ -272,8 +272,8 @@
               Bridging Hardware, Databases, and Seamless Web Interfaces.
             </h2>
 
-            <p class="text-slate-300 leading-relaxed">
-              Focused on customizing and automating software solutions to meet company needs and improve daily operations. When municipal departments need reliable biometric verification, instant daily time record computation, or strict contractual compensation indexing, I architect systems that work reliably under heavy production loads.
+            <p class="text-slate-300 leading-relaxed" data-field="profile-philosophyLead">
+              I build practical software that makes everyday work easier. Whether it's tracking employee attendance, generating official IDs, or organizing office records, my goal is to turn slow, manual tasks into fast, reliable, and easy-to-use systems.
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -327,7 +327,7 @@
       <div class="space-y-10">
 
         <!-- SYSTEM 1: BiomSys Registration System (Full-Width Flagship Showcase) -->
-        <article class="group rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900/90 to-slate-950 p-6 sm:p-10 shadow-2xl hover:border-slate-700 transition-all duration-300 relative overflow-hidden">
+        <article data-project-id="biomsys" class="group rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900/90 to-slate-950 p-6 sm:p-10 shadow-2xl hover:border-slate-700 transition-all duration-300 relative overflow-hidden">
           <div class="absolute top-0 right-0 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl -z-10 group-hover:bg-brand-500/15 transition-all"></div>
 
           <!-- Header Badges -->
@@ -502,7 +502,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
           <!-- SYSTEM 2: Job Order Management System -->
-          <article class="group rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900/90 to-slate-950 p-6 sm:p-8 shadow-xl hover:border-slate-700 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+          <article data-project-id="joborder" class="group rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900/90 to-slate-950 p-6 sm:p-8 shadow-xl hover:border-slate-700 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
             <div class="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -z-10 group-hover:bg-emerald-500/15 transition-all"></div>
 
             <div>
@@ -594,7 +594,7 @@
           </article>
 
           <!-- SYSTEM 3: MOVE HRIS Management Information System -->
-          <article class="group rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900/90 to-slate-950 p-6 sm:p-8 shadow-xl hover:border-slate-700 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+          <article data-project-id="move" class="group rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900/90 to-slate-950 p-6 sm:p-8 shadow-xl hover:border-slate-700 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
             <div class="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl -z-10 group-hover:bg-amber-500/15 transition-all"></div>
 
             <div>
@@ -686,6 +686,9 @@
           </article>
 
         </div>
+
+        <!-- DYNAMICALLY ADDED SYSTEMS (Managed via Portfolio Studio CMS) -->
+        <div id="addedProjectsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-8 hidden"></div>
       </div>
     </section>
 

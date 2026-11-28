@@ -260,18 +260,31 @@
           </div>
         </div>
 
-        <!-- Profile Avatar Selector -->
-        <div>
-          <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Profile Photo Asset</label>
-          <div class="flex items-center gap-4">
-            <div class="w-16 h-16 rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 shrink-0">
-              <img id="avatarPreviewImg" src="images/harold-photo.png" alt="Avatar Preview" class="w-full h-full object-cover">
+        <!-- Profile Avatar Upload & Selector -->
+        <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-300">Profile Photo (Displays on Live Portfolio &amp; Publish)</label>
+            <span id="avatarUploadStatus" class="text-[11px] font-mono text-slate-400">Ready</span>
+          </div>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div class="w-20 h-20 rounded-2xl overflow-hidden border-2 border-brand-500/40 bg-slate-950 shrink-0 shadow-lg">
+              <img id="avatarPreviewImg" src="images/harold-photo.png" alt="Avatar Preview" class="w-full h-full object-cover object-top">
             </div>
-            <div class="flex-1">
-              <select id="profile_avatar" onchange="document.getElementById('avatarPreviewImg').src = this.value" class="w-full bg-slate-900 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono outline-none">
-                <option value="images/harold-photo.png">images/harold-photo.png (Harold Mallorca Authentic Portrait)</option>
-                <option value="images/harold.png">images/harold.png (Harold Mallorca High-Res)</option>
-              </select>
+            <div class="flex-1 w-full space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="avatarFileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-md shadow-brand-500/20 transition-all">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Upload New Photo</span>
+                </label>
+                <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleAvatarUpload(event)" class="hidden">
+                <span class="text-[11px] text-slate-400">PNG, JPG, or WebP • Auto-saved to <code class="text-brand-300">images/</code></span>
+              </div>
+              <div>
+                <select id="profile_avatar" onchange="document.getElementById('avatarPreviewImg').src = this.value" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2 text-xs text-white font-mono outline-none">
+                  <option value="images/harold-photo.png">images/harold-photo.png (Harold Mallorca Authentic Portrait)</option>
+                  <option value="images/harold.png">images/harold.png (Harold Mallorca High-Res)</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -540,14 +553,37 @@
           <input type="text" id="pm_subtitle" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2 text-sm text-white font-medium outline-none">
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">Status Badge Text</label>
-            <input type="text" id="pm_badge" placeholder="Production • Multi-Module Live" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2 text-sm text-white font-medium outline-none">
+            <input type="text" id="pm_badge" placeholder="Production • Live" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2 text-sm text-white font-medium outline-none">
           </div>
           <div>
-            <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">Main Image Path</label>
-            <input type="text" id="pm_mainImage" placeholder="images/idmaker-harold.png" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2 text-sm text-white font-mono outline-none">
+            <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">Accent Color Theme</label>
+            <select id="pm_badgeColor" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2 text-sm text-white font-medium outline-none">
+              <option value="emerald">Emerald Green (Production / Live)</option>
+              <option value="brand">Indigo Brand (Flagship / Core)</option>
+              <option value="sky">Sky Blue (Cloud / Web App)</option>
+              <option value="amber">Amber Gold (In Development / Beta)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- System Screenshot Upload & Path -->
+        <div class="p-3.5 rounded-2xl border border-slate-800 bg-slate-950/70 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">System Screenshot Image</label>
+            <label for="pm_imageFileInput" class="cursor-pointer inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600/30 border border-brand-500/40 text-brand-300 text-[11px] font-semibold transition-colors">
+              <i data-lucide="upload" class="w-3 h-3"></i>
+              <span>Upload Screenshot</span>
+            </label>
+            <input type="file" id="pm_imageFileInput" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handleProjectImageUpload(event)" class="hidden">
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-20 h-12 rounded-lg overflow-hidden border border-slate-800 bg-slate-900 shrink-0">
+              <img id="pm_imagePreview" src="images/idmaker-harold.png" alt="Preview" class="w-full h-full object-cover object-top">
+            </div>
+            <input type="text" id="pm_mainImage" oninput="document.getElementById('pm_imagePreview').src = this.value" placeholder="images/my-system.png" class="flex-1 bg-slate-900 border border-slate-800 focus:border-brand-500 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
           </div>
         </div>
 
@@ -557,13 +593,18 @@
         </div>
 
         <div>
+          <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">Key Features / Highlights (One per line, format: Feature Title: Description)</label>
+          <textarea id="pm_keyPillars" rows="3" placeholder="Automated Sync: Keeps local and cloud records updated in real time.&#10;Role-Based Access: Secure login for admins and department heads." class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl p-3 text-xs text-white font-mono outline-none"></textarea>
+        </div>
+
+        <div>
           <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">Tech Tags (Comma separated)</label>
           <input type="text" id="pm_tags" placeholder="Node.js, Express, Python, SQL Server" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2 text-xs text-white font-mono outline-none">
         </div>
 
         <div>
           <label class="block text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1">Live Web URLs (Format: Label | URL, one per line)</label>
-          <textarea id="pm_liveLinks" rows="2" placeholder="Bio-Registration | https://bio-registration.web.app/" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl p-3 text-xs text-white font-mono outline-none"></textarea>
+          <textarea id="pm_liveLinks" rows="2" placeholder="Live Portal | https://my-app.web.app/" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl p-3 text-xs text-white font-mono outline-none"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
@@ -590,6 +631,7 @@
     // Global Portfolio State
     let portfolioData = null;
     let isServerConnected = false;
+    const pendingCloudImages = {}; // { 'images/filename.png': rawBase64 } for Static/Cloud mode uploads
 
     // --- 1. AUTHENTICATION (DEFAULT PIN: 7641) ---
     function checkAuth() {
@@ -637,7 +679,8 @@
         document.getElementById('serverText').textContent = 'Static Browser Mode';
       }
 
-      // Load Portfolio Data
+      // Load Portfolio Data & Available Images
+      await loadAvailableImages();
       await loadPortfolioData();
       
       // Load saved GitHub token if available
@@ -686,8 +729,9 @@
       document.getElementById('profile_heroSubheading').value = p.heroSubheading || '';
       document.getElementById('profile_philosophyLead').value = p.philosophyLead || '';
       if (p.avatar) {
+        ensureAvatarOptionExists(p.avatar);
         document.getElementById('profile_avatar').value = p.avatar;
-        document.getElementById('avatarPreviewImg').src = p.avatar;
+        document.getElementById('avatarPreviewImg').src = p.avatar + (p.avatar.startsWith('data:') ? '' : '?t=' + Date.now());
       }
 
       // Contacts tab
@@ -788,6 +832,12 @@
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="moveProject(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 transition-colors" title="Move Up">
+                  <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="moveProject(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white disabled:opacity-30 transition-colors" title="Move Down">
+                  <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                </button>
                 <button type="button" onclick="editProject(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1 transition-colors">
                   <i data-lucide="edit-3" class="w-3.5 h-3.5 text-brand-400"></i> Edit
                 </button>
@@ -1015,10 +1065,42 @@
 
       try {
         const data = collectCurrentFormData();
+
+        // Step A: Upload any staged images (profile photo or system screenshots) to GitHub
+        const stagedPaths = Object.keys(pendingCloudImages);
+        for (const imgPath of stagedPaths) {
+          consoleEl.textContent += `[Cloud API]: Uploading image ${imgPath}...\n`;
+          let imgSha = undefined;
+          const checkRes = await fetch(`https://api.github.com/repos/Hrolds/Hrolds.github.io/contents/${imgPath}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (checkRes.ok) {
+            const checkJson = await checkRes.json();
+            imgSha = checkJson.sha;
+          }
+          const imgPutRes = await fetch(`https://api.github.com/repos/Hrolds/Hrolds.github.io/contents/${imgPath}`, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `feat: upload ${imgPath} via Cloud Studio`,
+              content: pendingCloudImages[imgPath],
+              sha: imgSha
+            })
+          });
+          if (!imgPutRes.ok) {
+            const errImg = await imgPutRes.json();
+            throw new Error(`Image upload failed (${imgPath}): ${errImg.message || 'GitHub API error'}`);
+          }
+          delete pendingCloudImages[imgPath];
+        }
+
         const contentStr = JSON.stringify(data, null, 2);
         const encodedContent = btoa(unescape(encodeURIComponent(contentStr)));
 
-        // Get current SHA of portfolio-data.json
+        // Step B: Get current SHA of portfolio-data.json
         const fileRes = await fetch('https://api.github.com/repos/Hrolds/Hrolds.github.io/contents/portfolio-data.json', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -1028,7 +1110,7 @@
           sha = fileInfo.sha;
         }
 
-        // Put updated content
+        // Step C: Put updated portfolio-data.json
         const putRes = await fetch('https://api.github.com/repos/Hrolds/Hrolds.github.io/contents/portfolio-data.json', {
           method: 'PUT',
           headers: {
@@ -1043,7 +1125,7 @@
         });
 
         if (putRes.ok) {
-          consoleEl.textContent += `\n[Success]: portfolio-data.json updated on GitHub via REST API! GitHub Pages is building live.`;
+          consoleEl.textContent += `\n[Success]: portfolio-data.json${stagedPaths.length ? ` + ${stagedPaths.length} image(s)` : ''} updated on GitHub via REST API! GitHub Pages is building live.`;
           showToast('Cloud Publish Success', 'Pushed directly to GitHub API!', 'cloud-lightning');
         } else {
           const errData = await putRes.json();
@@ -1053,6 +1135,152 @@
         consoleEl.textContent += `\n[Cloud Push Error]: ${err.message}`;
         alert('Cloud Publish Failed: ' + err.message);
       }
+    }
+
+    // --- 6B. IMAGE UPLOAD HANDLERS (PROFILE PHOTO & SYSTEM SCREENSHOTS) ---
+    async function loadAvailableImages() {
+      if (!isServerConnected) return;
+      try {
+        const res = await fetch('/api/images');
+        if (!res.ok) return;
+        const files = await res.json();
+        const select = document.getElementById('profile_avatar');
+        if (!select || !Array.isArray(files)) return;
+        const currentVal = select.value;
+        files.forEach(filePath => ensureAvatarOptionExists(filePath));
+        if (currentVal) select.value = currentVal;
+      } catch (_) {}
+    }
+
+    function ensureAvatarOptionExists(imgPath) {
+      const select = document.getElementById('profile_avatar');
+      if (!select || !imgPath) return;
+      const exists = Array.from(select.options).some(opt => opt.value === imgPath);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = imgPath;
+        opt.textContent = imgPath;
+        select.insertBefore(opt, select.firstChild);
+      }
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAvatarUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('avatarUploadStatus');
+      const previewEl = document.getElementById('avatarPreviewImg');
+      const selectEl = document.getElementById('profile_avatar');
+
+      try {
+        statusEl.textContent = 'Uploading...';
+        statusEl.className = 'text-[11px] font-mono text-amber-400 animate-pulse';
+
+        const dataUrl = await readFileAsDataURL(file);
+        previewEl.src = dataUrl;
+
+        if (isServerConnected) {
+          const res = await fetch('/api/upload-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              filename: file.name,
+              base64Data: dataUrl,
+              target: 'profile'
+            })
+          });
+          const result = await res.json();
+          if (!result.success) throw new Error(result.error || 'Upload failed');
+
+          ensureAvatarOptionExists(result.path);
+          selectEl.value = result.path;
+          portfolioData.profile.avatar = result.path;
+          previewEl.src = result.path + '?t=' + Date.now();
+          statusEl.textContent = '✓ Uploaded: ' + result.filename;
+          statusEl.className = 'text-[11px] font-mono text-emerald-400';
+
+          // Auto-save so live preview & index.html reflect the new profile photo immediately
+          await savePortfolioData();
+          showToast('Profile Photo Updated', `Saved ${result.path}. Ready to Publish to GitHub!`, 'check');
+        } else {
+          const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace('jpeg', 'jpg');
+          const cloudPath = `images/profile-${Date.now()}.${ext}`;
+          const rawBase64 = dataUrl.split(',')[1];
+          pendingCloudImages[cloudPath] = rawBase64;
+          ensureAvatarOptionExists(cloudPath);
+          selectEl.value = cloudPath;
+          portfolioData.profile.avatar = cloudPath;
+          statusEl.textContent = 'Staged for Cloud Push';
+          statusEl.className = 'text-[11px] font-mono text-sky-400';
+          showToast('Photo Staged', 'New photo ready! Click "Publish to Git" -> "Cloud Push" to publish it live.', 'upload-cloud');
+        }
+      } catch (err) {
+        statusEl.textContent = 'Upload failed';
+        statusEl.className = 'text-[11px] font-mono text-red-400';
+        alert('Profile photo upload failed: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function handleProjectImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const previewEl = document.getElementById('pm_imagePreview');
+      const inputEl = document.getElementById('pm_mainImage');
+
+      try {
+        const dataUrl = await readFileAsDataURL(file);
+        previewEl.src = dataUrl;
+
+        if (isServerConnected) {
+          const res = await fetch('/api/upload-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              filename: file.name,
+              base64Data: dataUrl,
+              target: 'system'
+            })
+          });
+          const result = await res.json();
+          if (!result.success) throw new Error(result.error || 'Upload failed');
+
+          inputEl.value = result.path;
+          previewEl.src = result.path + '?t=' + Date.now();
+          showToast('Screenshot Uploaded', `Saved to ${result.path}`, 'check');
+        } else {
+          const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace('jpeg', 'jpg');
+          const cloudPath = `images/system-${Date.now()}.${ext}`;
+          const rawBase64 = dataUrl.split(',')[1];
+          pendingCloudImages[cloudPath] = rawBase64;
+          inputEl.value = cloudPath;
+          showToast('Screenshot Staged', 'Will be uploaded when you click Cloud Push.', 'upload-cloud');
+        }
+      } catch (err) {
+        alert('Screenshot upload failed: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function moveProject(index, direction) {
+      const list = portfolioData.projects || [];
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= list.length) return;
+      const temp = list[index];
+      list[index] = list[newIndex];
+      list[newIndex] = temp;
+      renderProjects();
+      showToast('Order Updated', 'Click Save to apply new system order.', 'check');
     }
 
     // --- 7. PROJECT MODAL (EDIT / ADD) ---
@@ -1065,8 +1293,11 @@
       document.getElementById('pm_title').value = proj.title || '';
       document.getElementById('pm_subtitle').value = proj.subtitle || '';
       document.getElementById('pm_badge').value = proj.badge || '';
+      document.getElementById('pm_badgeColor').value = proj.badgeColor || 'emerald';
       document.getElementById('pm_mainImage').value = proj.mainImage || '';
+      document.getElementById('pm_imagePreview').src = proj.mainImage || 'images/idmaker-harold.png';
       document.getElementById('pm_overview').value = proj.overview || '';
+      document.getElementById('pm_keyPillars').value = (proj.keyPillars || []).join('\n');
       document.getElementById('pm_tags').value = (proj.tags || []).join(', ');
       
       const linksStr = (proj.liveLinks || []).map(l => `${l.label} | ${l.url}`).join('\n');
@@ -1077,13 +1308,16 @@
 
     function addNewProjectModal() {
       document.getElementById('projectModalTitle').textContent = 'Add New Enterprise System';
-      document.getElementById('pm_id').value = 'new-' + Date.now();
+      document.getElementById('pm_id').value = 'sys-' + Date.now();
       document.getElementById('pm_title').value = '';
       document.getElementById('pm_subtitle').value = 'City Government of Baguio';
       document.getElementById('pm_badge').value = 'Production • Live';
+      document.getElementById('pm_badgeColor').value = 'emerald';
       document.getElementById('pm_mainImage').value = 'images/idmaker-harold.png';
+      document.getElementById('pm_imagePreview').src = 'images/idmaker-harold.png';
       document.getElementById('pm_overview').value = '';
-      document.getElementById('pm_tags').value = 'JavaScript, Node.js, SQL';
+      document.getElementById('pm_keyPillars').value = '';
+      document.getElementById('pm_tags').value = 'JavaScript, Node.js, SQL Server';
       document.getElementById('pm_liveLinks').value = '';
 
       openProjectModal();
@@ -1095,8 +1329,10 @@
       const title = document.getElementById('pm_title').value.trim();
       const subtitle = document.getElementById('pm_subtitle').value.trim();
       const badge = document.getElementById('pm_badge').value.trim();
+      const badgeColor = document.getElementById('pm_badgeColor').value || 'emerald';
       const mainImage = document.getElementById('pm_mainImage').value.trim();
       const overview = document.getElementById('pm_overview').value.trim();
+      const keyPillars = document.getElementById('pm_keyPillars').value.split('\n').map(l => l.trim()).filter(Boolean);
       const tags = document.getElementById('pm_tags').value.split(',').map(t => t.trim()).filter(Boolean);
 
       const liveLinks = document.getElementById('pm_liveLinks').value
@@ -1113,11 +1349,15 @@
       const existingIndex = (portfolioData.projects || []).findIndex(p => p.id === id);
       const projectObj = {
         id,
+        featured: true,
         title,
         subtitle,
         badge,
+        badgeColor,
         mainImage,
+        mainCaption: title,
         overview,
+        keyPillars,
         tags,
         liveLinks,
         modules: existingIndex >= 0 ? (portfolioData.projects[existingIndex].modules || []) : []
@@ -1131,7 +1371,7 @@
 
       renderProjects();
       closeProjectModal();
-      showToast('System Updated', `${title} updated in project list.`, 'check');
+      showToast('System Updated', `${title} saved to list. Click "Save" or "Publish to Git" to update live site.`, 'check');
     }
 
     function deleteProject(index) {

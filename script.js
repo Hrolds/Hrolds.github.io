@@ -368,9 +368,11 @@ async function hydratePortfolio() {
       if (p.location) document.querySelectorAll('[data-field="profile-location"]').forEach(el => el.textContent = p.location);
       if (p.status) document.querySelectorAll('[data-field="profile-status"]').forEach(el => el.textContent = p.status);
       if (p.focusQuote) document.querySelectorAll('[data-field="profile-focusQuote"]').forEach(el => el.textContent = p.focusQuote);
+      if (p.philosophyLead) document.querySelectorAll('[data-field="profile-philosophyLead"]').forEach(el => el.textContent = p.philosophyLead);
       if (p.avatar) {
+        const avatarSrc = p.avatar.startsWith('data:') ? p.avatar : `${p.avatar}?t=${Date.now()}`;
         document.querySelectorAll('[data-field="profile-avatar"]').forEach(img => {
-          img.src = p.avatar;
+          img.src = avatarSrc;
         });
       }
     }
@@ -411,17 +413,72 @@ async function hydratePortfolio() {
       });
     }
 
-    // Sync Case Studies with edited project data
+    // Sync Existing Projects & Render Newly Added Systems from Portfolio Studio
     if (data.projects && Array.isArray(data.projects)) {
+      const activeIds = new Set(data.projects.map(p => p.id));
+
+      // Hide any static flagship cards removed in Studio
+      document.querySelectorAll('article[data-project-id]').forEach(card => {
+        const pid = card.getAttribute('data-project-id');
+        if (!activeIds.has(pid)) {
+          card.classList.add('hidden');
+        } else {
+          card.classList.remove('hidden');
+        }
+      });
+
+      const addedContainer = document.getElementById('addedProjectsGrid');
+      const customProjects = [];
+
       data.projects.forEach(proj => {
-        if (proj.id && caseStudies[proj.id]) {
+        if (!proj.id) return;
+        const staticCard = document.querySelector(`article[data-project-id="${proj.id}"]`);
+
+        if (caseStudies[proj.id]) {
           if (proj.title) caseStudies[proj.id].title = proj.title;
           if (proj.subtitle) caseStudies[proj.id].subtitle = proj.subtitle;
           if (proj.overview) caseStudies[proj.id].overview = proj.overview;
           if (proj.badge) caseStudies[proj.id].badge = proj.badge;
           if (proj.tags) caseStudies[proj.id].techStack = proj.tags;
+        } else {
+          // Register newly added system into caseStudies for modal deep-dive
+          caseStudies[proj.id] = {
+            badge: proj.badge || 'Production • Live',
+            title: proj.title || 'Enterprise System',
+            subtitle: proj.subtitle || 'Harold P. Mallorca',
+            overview: proj.overview || '',
+            images: proj.mainImage ? [{ src: proj.mainImage, title: proj.title || 'System Preview', desc: proj.subtitle || '' }] : [],
+            architecture: (proj.keyPillars || []).map(line => {
+              const idx = line.indexOf(':');
+              if (idx > 0) {
+                return { title: line.slice(0, idx).trim(), desc: line.slice(idx + 1).trim() };
+              }
+              return { title: 'Key Capability', desc: line };
+            }),
+            techStack: proj.tags || []
+          };
+        }
+
+        if (staticCard) {
+          // Sync visible title & main image on existing static cards
+          const h3 = staticCard.querySelector('h3');
+          if (h3 && proj.title) h3.textContent = proj.title;
+          const mainImg = document.getElementById(`${proj.id}MainImg`);
+          if (mainImg && proj.mainImage) mainImg.src = proj.mainImage;
+        } else {
+          customProjects.push(proj);
         }
       });
+
+      if (addedContainer) {
+        if (customProjects.length > 0) {
+          addedContainer.classList.remove('hidden');
+          addedContainer.innerHTML = customProjects.map(renderCustomProjectCard).join('');
+        } else {
+          addedContainer.classList.add('hidden');
+          addedContainer.innerHTML = '';
+        }
+      }
     }
 
     if (window.lucide) {
@@ -430,6 +487,127 @@ async function hydratePortfolio() {
   } catch (err) {
     // Graceful fallback to static pre-rendered markup
   }
+}
+
+function escapeSafe(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderCustomProjectCard(proj) {
+  const colorMap = {
+    emerald: {
+      glow: 'bg-emerald-500/10 group-hover:bg-emerald-500/15',
+      badge: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
+      icon: 'text-emerald-400',
+      hover: 'group-hover:text-emerald-300',
+      btn: 'text-emerald-400 hover:text-emerald-300'
+    },
+    brand: {
+      glow: 'bg-brand-500/10 group-hover:bg-brand-500/15',
+      badge: 'bg-brand-500/10 border-brand-500/30 text-brand-300',
+      icon: 'text-brand-400',
+      hover: 'group-hover:text-brand-300',
+      btn: 'text-brand-400 hover:text-brand-300'
+    },
+    sky: {
+      glow: 'bg-sky-500/10 group-hover:bg-sky-500/15',
+      badge: 'bg-sky-500/10 border-sky-500/30 text-sky-300',
+      icon: 'text-sky-400',
+      hover: 'group-hover:text-sky-300',
+      btn: 'text-sky-400 hover:text-sky-300'
+    },
+    amber: {
+      glow: 'bg-amber-500/10 group-hover:bg-amber-500/15',
+      badge: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
+      icon: 'text-amber-400',
+      hover: 'group-hover:text-amber-300',
+      btn: 'text-amber-400 hover:text-amber-300'
+    }
+  };
+  const c = colorMap[proj.badgeColor] || colorMap.emerald;
+  const imgSrc = escapeSafe(proj.mainImage || 'images/idmaker-harold.png');
+  const titleSafe = escapeSafe(proj.title || 'New System');
+  const subtitleSafe = escapeSafe(proj.subtitle || '');
+  const badgeSafe = escapeSafe(proj.badge || 'Production • Live');
+  const overviewSafe = escapeSafe(proj.overview || '');
+  const idSafe = escapeSafe(proj.id);
+
+  const liveLinksHtml = (proj.liveLinks || []).map(l => `
+    <a href="${escapeSafe(l.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${c.badge} border transition-all hover:opacity-90">
+      <span>${escapeSafe(l.label)}</span>
+      <i data-lucide="external-link" class="w-3 h-3"></i>
+    </a>
+  `).join('');
+
+  const pillarsHtml = (proj.keyPillars || []).map(line => {
+    const idx = line.indexOf(':');
+    const formatted = idx > 0
+      ? `<strong>${escapeSafe(line.slice(0, idx))}:</strong> ${escapeSafe(line.slice(idx + 1).trim())}`
+      : escapeSafe(line);
+    return `
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="check-circle" class="w-4 h-4 ${c.icon} shrink-0 mt-0.5"></i>
+        <span>${formatted}</span>
+      </div>
+    `;
+  }).join('');
+
+  const tagsHtml = (proj.tags || []).map(t => `
+    <span class="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-800/80 text-slate-300 border border-slate-700/60">${escapeSafe(t)}</span>
+  `).join('');
+
+  return `
+    <article data-project-id="${idSafe}" class="group rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900/90 to-slate-950 p-6 sm:p-8 shadow-xl hover:border-slate-700 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-64 h-64 ${c.glow} rounded-full blur-3xl -z-10 transition-all"></div>
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <span class="px-3 py-1 rounded-full text-xs font-semibold ${c.badge} border flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-3.5 h-3.5 ${c.icon}"></i>
+            ${badgeSafe}
+          </span>
+          <div class="flex items-center gap-2 flex-wrap">${liveLinksHtml}</div>
+        </div>
+
+        <div class="mb-6 rounded-2xl border border-slate-800/80 bg-slate-950/80 overflow-hidden relative group/img cursor-pointer shadow-lg" onclick="openLightbox('${imgSrc}', '${titleSafe}')">
+          <div class="aspect-[16/10] overflow-hidden bg-slate-950 flex items-center justify-center">
+            <img src="${imgSrc}" alt="${titleSafe}" class="w-full h-full object-cover object-top group-hover/img:scale-105 transition-transform duration-300">
+          </div>
+          <div class="absolute inset-0 bg-slate-950/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs font-semibold text-white flex items-center gap-1.5 backdrop-blur-sm shadow-xl">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5 ${c.icon}"></i>
+              Click to Expand Screenshot
+            </span>
+          </div>
+        </div>
+
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight ${c.hover} transition-colors">
+          ${titleSafe}
+        </h3>
+        ${subtitleSafe ? `<p class="text-xs font-mono ${c.icon} mt-1">${subtitleSafe}</p>` : ''}
+
+        <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+          ${overviewSafe}
+        </p>
+
+        ${pillarsHtml ? `<div class="mt-6 space-y-2.5 text-xs sm:text-sm text-slate-300">${pillarsHtml}</div>` : ''}
+
+        ${tagsHtml ? `<div class="mt-6 flex flex-wrap gap-2">${tagsHtml}</div>` : ''}
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-slate-800/80 flex items-center justify-between">
+        <button onclick="openModal('${idSafe}')" class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ${c.btn} transition-colors">
+          <span>View Technical Case Study</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </button>
+        <span class="text-xs text-slate-500 font-mono">Added via Studio</span>
+      </div>
+    </article>
+  `;
 }
 
 // Hydrate on load
